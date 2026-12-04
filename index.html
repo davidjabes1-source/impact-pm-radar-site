@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Impact PM Radar</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='none' stroke='%232563eb' stroke-width='3'/><circle cx='16' cy='16' r='7' fill='none' stroke='%232563eb' stroke-width='3'/><circle cx='16' cy='16' r='2.5' fill='%232563eb'/></svg>">
+<style>
+:root{
+  color-scheme:light;
+  --page:#f7f7f8;--surface:#fff;--surface-2:#f2f3f5;--ink:#18181b;--ink-2:#5f6368;--ink-3:#8a8f98;
+  --line:#e6e7ea;--line-2:#d5d7dc;--accent:#2563eb;--accent-ink:#1d4ed8;--accent-wash:#eaf1fe;
+  --good:#006c10;--good-wash:#e7f6ea;--gem:#92400e;--gem-wash:#fef3c7;--crit:#c42b2c;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --page:#0b0b0c;--surface:#17171a;--surface-2:#1f1f23;--ink:#efefef;--ink-2:#a3a3a8;--ink-3:#7c7c82;
+  --line:#2a2a2f;--line-2:#3a3a40;--accent:#5b8def;--accent-ink:#8fb2f5;--accent-wash:#1b2740;
+  --good:#53c556;--good-wash:#14301a;--gem:#fbbf24;--gem-wash:#3a2a0a;--crit:#eb6263;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;
+  --shadow:none;
+}}
+*{box-sizing:border-box}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.brand svg{flex:none}
+.updated{color:var(--ink-3);font-size:13px;margin-left:auto;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{display:flex;align-items:center;gap:8px;padding:10px 12px;color:var(--ink-2);text-decoration:none;font-weight:550;font-size:14px;border-bottom:2px solid transparent;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
+.count{font-size:12px;font-weight:600;background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+nav a[aria-current=page] .count{background:var(--accent-wash);color:var(--accent-ink)}
+
+main{padding:24px 0 64px}
+.lede{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:0 0 20px}
+.lede h1{font-size:24px;letter-spacing:-.02em;margin:0;font-weight:680}
+.lede p{margin:0;color:var(--ink-2)}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.tile .k{font-size:13px;color:var(--ink-2)}
+.tile .v{font-size:28px;font-weight:650;letter-spacing:-.02em;line-height:1.2;margin-top:2px}
+.tile .h{font-size:12px;color:var(--ink-3)}
+.tile .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+
+/* layout: filters + list */
+.split{display:grid;grid-template-columns:250px 1fr;gap:24px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}.side{position:static!important}}
+.side{position:sticky;top:124px;display:flex;flex-direction:column;gap:18px}
+.fgroup h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:0 0 8px;font-weight:650}
+.search{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a8f98' stroke-width='2'><circle cx='7' cy='7' r='5'/><path d='m11 11 4 4'/></svg>") 11px 50% no-repeat}
+.search:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-wash)}
+.check{display:flex;align-items:center;gap:8px;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer;font-size:14px}
+.check:hover{background:var(--surface-2)}
+.check input{accent-color:var(--accent);margin:0}
+.check .n{margin-left:auto;color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.toggle-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip-btn{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.chip-btn:hover{border-color:var(--ink-3)}
+.chip-btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent-ink);cursor:pointer;font-size:13px}
+
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar .res{color:var(--ink-2);font-size:14px}
+.toolbar select{margin-left:auto}
+select.sel{border:1px solid var(--line-2);border-radius:8px;padding:7px 10px;background:var(--surface);font-size:14px}
+
+/* role cards */
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto;gap:6px 16px}
+.card:hover{border-color:var(--line-2)}
+.card .t{font-size:16px;font-weight:620;letter-spacing:-.005em;text-decoration:none;color:var(--ink)}
+.card .t:hover{color:var(--accent-ink);text-decoration:underline}
+.card .co{font-weight:600}
+.card .one{color:var(--ink-2)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12px;border-radius:6px;padding:2px 8px;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.tag.new{background:var(--accent-wash);color:var(--accent-ink);font-weight:600}
+.tag.gem{background:var(--gem-wash);color:var(--gem);font-weight:600}
+.tag.sector{border:1px solid var(--line);background:transparent}
+.card .right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.age{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.track{border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font-size:13px;background:var(--surface)}
+.track[data-v=saved]{border-color:var(--s1);color:var(--s1)}
+.track[data-v=applied],.track[data-v=interviewing]{border-color:var(--good);color:var(--good);font-weight:600}
+.track[data-v=passed]{color:var(--ink-3)}
+@media (max-width:600px){.card{grid-template-columns:1fr}.card .right{flex-direction:row;align-items:center;justify-content:space-between}}
+
+.empty{background:var(--surface);border:1px dashed var(--line-2);border-radius:var(--r);padding:36px;text-align:center;color:var(--ink-2)}
+
+/* tables */
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:auto;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:650;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th button{background:none;border:0;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+th button:hover{color:var(--ink)}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover td{background:var(--surface-2)}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.org-name{font-weight:600}
+.sub{color:var(--ink-3);font-size:13px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+tr.detail td{background:var(--surface-2);padding:14px 18px}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 24px;font-size:14px}
+.detail-grid b{display:block;font-size:12px;color:var(--ink-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.filters-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.filters-row .search{max-width:320px}
+.more{display:block;margin:14px auto 0;border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:8px 16px;cursor:pointer}
+
+/* coverage chart */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:20px}
+.panel h2{font-size:16px;margin:0 0 2px;font-weight:650}
+.panel .sub{margin:0 0 14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-2);margin-bottom:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.bars{display:grid;grid-template-columns:minmax(120px,190px) 1fr 44px;gap:8px 12px;align-items:center;font-size:13px}
+.bars .lab{color:var(--ink-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .tot{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:2px;height:18px}
+.bar div{height:100%;min-width:2px;cursor:default}
+.bar div:first-child{border-radius:4px 0 0 4px}.bar div:last-child{border-radius:0 4px 4px 0}
+.bar div:only-child{border-radius:4px}
+.bar div:hover{filter:brightness(1.1)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12px;padding:6px 9px;border-radius:6px;z-index:50;display:none;max-width:260px}
+
+/* tracker board */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:900px){.board{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.board{grid-template-columns:1fr}}
+.col{background:var(--surface-2);border-radius:var(--r);padding:12px;min-height:120px}
+.col h3{font-size:13px;margin:0 0 10px;display:flex;justify-content:space-between;color:var(--ink-2)}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.mini a{font-weight:600;text-decoration:none;color:var(--ink)}
+.mini a:hover{color:var(--accent-ink)}
+.mini .sub{margin:2px 0 8px}
+.mini .gone{color:var(--crit);font-size:12px}
+.note{font-size:13px;color:var(--ink-3);margin-top:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#roles">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="16" cy="16" r="7" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="16" cy="16" r="2.5" fill="var(--accent)"/><path d="M16 16 27 7" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/></svg>
+      Impact PM Radar
+    </a>
+    <span class="updated" id="updated"></span>
+  </div>
+  <div class="wrap"><nav id="nav" aria-label="Sections">
+    <a href="#roles" data-view="roles">Open roles <span class="count" id="c-roles"></span></a>
+    <a href="#tracker" data-view="tracker">My tracker <span class="count" id="c-tracker"></span></a>
+    <a href="#orgs" data-view="orgs">Organizations <span class="count" id="c-orgs"></span></a>
+    <a href="#offmap" data-view="offmap">Outside your map <span class="count" id="c-offmap"></span></a>
+    <a href="#coverage" data-view="coverage">Coverage</a>
+  </nav></div>
+</header>
+
+<main class="wrap">
+  <!-- ROLES -->
+  <section id="v-roles" data-view="roles">
+    <div class="lede"><h1>Open roles</h1><p>Senior PM, Product Owner and Innovation roles at Israeli impact organizations.</p></div>
+    <div class="split">
+      <aside class="side" aria-label="Filters">
+        <input class="search" id="r-q" type="search" placeholder="Search title or organization" aria-label="Search roles">
+        <div class="fgroup"><h3>Show</h3><div class="toggle-row">
+          <button class="chip-btn" id="r-new" aria-pressed="false">New today</button>
+          <button class="chip-btn" id="r-gem" aria-pressed="false">Hidden gems</button>
+          <button class="chip-btn" id="r-untracked" aria-pressed="false">Not tracked yet</button>
+        </div></div>
+        <div class="fgroup"><h3>Sector</h3><div id="r-sectors"></div></div>
+        <div class="fgroup"><h3>Level</h3><div id="r-levels"></div></div>
+        <div class="fgroup"><h3>Work model</h3><div id="r-models"></div></div>
+        <button class="linkbtn" id="r-clear">Clear all filters</button>
+      </aside>
+      <div>
+        <div class="toolbar"><span class="res" id="r-res"></span>
+          <select class="sel" id="r-sort" aria-label="Sort roles"><option value="new">Newest first</option><option value="company">Organization A–Z</option><option value="sector">Sector</option></select>
+        </div>
+        <div class="cards" id="r-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRACKER -->
+  <section id="v-tracker" data-view="tracker" hidden>
+    <div class="lede"><h1>My tracker</h1><p>Roles you marked. Saved in this browser only, nothing is sent anywhere.</p></div>
+    <div class="board" id="t-board"></div>
+    <p class="note">Tip: mark roles from the Open roles list with the dropdown on each card. A role that disappears from the radar stays here, marked "no longer listed". <button class="linkbtn" id="t-export">Export as CSV</button></p>
+  </section>
+
+  <!-- ORGS -->
+  <section id="v-orgs" data-view="orgs" hidden>
+    <div class="lede"><h1>Organizations</h1><p>Every organization on your map, with its careers page and how the radar covers it.</p></div>
+    <div class="filters-row">
+      <input class="search" id="o-q" type="search" placeholder="Search name, field or city" aria-label="Search organizations">
+      <select class="sel" id="o-sector" aria-label="Sector"></select>
+      <select class="sel" id="o-area" aria-label="Area"></select>
+      <select class="sel" id="o-type" aria-label="Type"></select>
+      <select class="sel" id="o-status" aria-label="Careers page"></select>
+      <button class="chip-btn" id="o-hiring" aria-pressed="false">Has open roles</button>
+    </div>
+    <div class="toolbar"><span class="res" id="o-res"></span></div>
+    <div class="tablebox"><table>
+      <thead><tr>
+        <th><button data-sort="name">Organization</button></th><th><button data-sort="sector">Sector</button></th>
+        <th><button data-sort="area">Area</button></th><th><button data-sort="type">Type</button></th>
+        <th><button data-sort="status">Careers page</button></th><th style="text-align:right"><button data-sort="roles">Roles</button></th>
+      </tr></thead><tbody id="o-body"></tbody></table></div>
+    <button class="more" id="o-more" hidden>Show more</button>
+  </section>
+
+  <!-- OFFMAP -->
+  <section id="v-offmap" data-view="offmap" hidden>
+    <div class="lede"><h1>Outside your map</h1><p>Matching roles LinkedIn and the job boards found at organizations that aren't on your map (last 60 days). They're never emailed. To add one, tick it in the monthly review issue.</p></div>
+    <div class="filters-row"><input class="search" id="m-q" type="search" placeholder="Search organization or title" aria-label="Search outside roles"><span class="res" id="m-res"></span></div>
+    <div class="tablebox"><table>
+      <thead><tr><th>Organization</th><th>Role</th><th>Source</th><th>Seen</th></tr></thead>
+      <tbody id="m-body"></tbody></table></div>
+  </section>
+
+  <!-- COVERAGE -->
+  <section id="v-coverage" data-view="coverage" hidden>
+    <div class="lede"><h1>Coverage</h1><p>How well the radar can see each organization's openings.</p></div>
+    <div class="tiles" id="cv-tiles"></div>
+    <div class="panel">
+      <h2>Careers pages by sector</h2>
+      <p class="sub">Organizations without a page are still covered through LinkedIn and the job boards.</p>
+      <div class="legend" id="cv-legend"></div>
+      <div class="bars" id="cv-bars" role="img" aria-label="Careers page coverage by sector"></div>
+    </div>
+    <div class="panel">
+      <h2>Worth a look</h2>
+      <p class="sub">Pages that didn't load: they're retried automatically. If you know an organization's careers page, add it in <code>data/raw/manual_additions.csv</code>.</p>
+      <div class="tablebox" style="box-shadow:none"><table>
+        <thead><tr><th>Organization</th><th>Sector</th><th>Problem</th><th>Link</th></tr></thead>
+        <tbody id="cv-fix"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : (u ? "https://" + u : "");
+const STATUS = {
+  page:{label:"Careers page", color:"var(--s1)"},
+  failed_today:{label:"Page didn't load today", color:"var(--s5)"},
+  boards_only:{label:"No page, boards only", color:"var(--s2)"},
+  unreachable:{label:"Site unreachable", color:"var(--s3)"},
+  unchecked:{label:"Not checked yet", color:"var(--s4)"},
+};
+const STATUS_ORDER = ["page","failed_today","boards_only","unreachable","unchecked"];
+const TRACK = [["","Track…"],["saved","Saved"],["applied","Applied"],["interviewing","Interviewing"],["passed","Passed"]];
+const TKEY = "impact-pm-radar.tracker.v1";
+let D, tracker = JSON.parse(localStorage.getItem(TKEY) || "{}");
+const saveTracker = () => { localStorage.setItem(TKEY, JSON.stringify(tracker)); $("#c-tracker").textContent = Object.keys(tracker).length || ""; };
+
+function ago(d){
+  const days = Math.round((new Date(D.date) - new Date(d)) / 864e5);
+  return days <= 0 ? "today" : days === 1 ? "yesterday" : days < 30 ? `${days} days ago` : new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+}
+function countBy(arr, f){ const m = new Map(); for (const x of arr){ const k = f(x); if (k) m.set(k, (m.get(k)||0)+1); } return m; }
+
+/* ---------- routing ---------- */
+function route(){
+  const v = (location.hash || "#roles").slice(1).split("?")[0];
+  const view = ["roles","tracker","orgs","offmap","coverage"].includes(v) ? v : "roles";
+  document.querySelectorAll("main section").forEach(s => s.hidden = s.dataset.view !== view);
+  document.querySelectorAll("nav a").forEach(a => a.dataset.view === view ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  if (view === "tracker") renderTracker();
+  window.scrollTo(0,0);
+}
+
+/* ---------- roles ---------- */
+const rf = {q:"", sectors:new Set(), levels:new Set(), models:new Set(), onlyNew:false, gem:false, untracked:false, sort:"new"};
+function checklist(el, counts, set, order){
+  const keys = order ? order.filter(k => counts.has(k)).concat([...counts.keys()].filter(k => !order.includes(k))) : [...counts.keys()].sort();
+  el.innerHTML = keys.map(k => `<label class="check"><input type="checkbox" value="${esc(k)}"><span dir="auto">${esc(k)}</span><span class="n">${counts.get(k)}</span></label>`).join("") || `<span class="sub">—</span>`;
+  el.onchange = e => { e.target.checked ? set.add(e.target.value) : set.delete(e.target.value); renderRoles(); };
+}
+function rolePass(r){
+  if (rf.q){ const q = rf.q.toLowerCase(); if (!(r.title + " " + r.company + " " + r.one_liner).toLowerCase().includes(q)) return false; }
+  if (rf.sectors.size && !rf.sectors.has(r.sector)) return false;
+  if (rf.levels.size && !rf.levels.has(r.level)) return false;
+  if (rf.models.size && !rf.models.has(r.work_model)) return false;
+  if (rf.onlyNew && !r.is_new) return false;
+  if (rf.gem && !r.hidden_gem) return false;
+  if (rf.untracked && tracker[r.id]) return false;
+  return true;
+}
+function renderRoles(){
+  let list = D.roles.filter(rolePass);
+  const so = D.sectors;
+  if (rf.sort === "company") list.sort((a,b) => a.company.localeCompare(b.company));
+  else if (rf.sort === "sector") list.sort((a,b) => (so.indexOf(a.sector)-so.indexOf(b.sector)) || a.company.localeCompare(b.company));
+  $("#r-res").textContent = `${list.length} of ${D.roles.length} roles`;
+  $("#r-list").innerHTML = list.length ? list.map(r => `
+    <article class="card">
+      <div>
+        <a class="t" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" dir="auto">${esc(r.title)}</a>
+        <div dir="auto"><span class="co">${esc(r.company)}</span>${r.one_liner ? ` <span class="one">· ${esc(r.one_liner)}</span>` : ""}</div>
+        <div class="meta">
+          ${r.is_new ? `<span class="tag new">New today</span>` : ""}
+          ${r.hidden_gem ? `<span class="tag gem" title="On the organization's own careers page, not on LinkedIn">Hidden gem</span>` : ""}
+          <span class="tag sector">${esc(r.sector)}</span>
+          ${[r.level, r.work_model, r.city].filter(Boolean).map(x => `<span class="tag" dir="auto">${esc(x)}</span>`).join("")}
+          <span class="tag" title="Where the radar found it">${esc(r.source)}</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="age" title="First seen ${esc(r.first_seen)}">${ago(r.first_seen)}</span>
+        <select class="track" data-id="${esc(r.id)}" data-v="${esc(tracker[r.id]?.status || "")}" aria-label="Track this role">
+          ${TRACK.map(([v,l]) => `<option value="${v}" ${(tracker[r.id]?.status || "") === v ? "selected" : ""}>${l}</option>`).join("")}
+        </select>
+      </div>
+    </article>`).join("") : `<div class="empty">No roles match these filters. <button class="linkbtn" onclick="document.getElementById('r-clear').click()">Clear filters</button></div>`;
+}
+function setTrack(id, status){
+  const r = D.roles.find(x => x.id === id) || tracker[id];
+  if (!status) delete tracker[id];
+  else tracker[id] = {status, title:r.title, company:r.company, url:r.url, sector:r.sector, updated:new Date().toISOString().slice(0,10)};
+  saveTracker();
+}
+
+/* ---------- tracker ---------- */
+function renderTracker(){
+  const live = new Set(D.roles.map(r => r.id));
+  $("#t-board").innerHTML = TRACK.slice(1).map(([v,l]) => {
+    const items = Object.entries(tracker).filter(([,t]) => t.status === v);
+    return `<div class="col"><h3><span>${l}</span><span class="count">${items.length}</span></h3>
+      ${items.map(([id,t]) => `<div class="mini"><a href="${esc(safeUrl(t.url))}" target="_blank" rel="noopener" dir="auto">${esc(t.title)}</a>
+        <div class="sub" dir="auto">${esc(t.company)} · ${esc(t.updated)} ${live.has(id) ? "" : `<span class="gone">· no longer listed</span>`}</div>
+        <select class="track" data-id="${esc(id)}" data-v="${v}" aria-label="Move">${TRACK.map(([o,ol]) => `<option value="${o}" ${o===v?"selected":""}>${o ? ol : "Remove"}</option>`).join("")}</select></div>`).join("")
+        || `<p class="sub">Nothing here yet.</p>`}</div>`;
+  }).join("");
+}
+
+/* ---------- orgs ---------- */
+const of = {q:"", sector:"", area:"", type:"", status:"", hiring:false, sort:"name", dir:1, limit:100, open:null};
+const TYPE_LABEL = {ngo:"Nonprofit", startup:"Startup", scaleup:"Scale-up", global_corp_unit:"Global corp unit"};
+function fillSelect(el, label, values, fmt = x => x){
+  el.innerHTML = `<option value="">${label}: all</option>` + values.map(v => `<option value="${esc(v)}">${esc(fmt(v))}</option>`).join("");
+}
+function renderOrgs(){
+  const q = of.q.toLowerCase();
+  let list = D.orgs.filter(o =>
+    (!q || (o.name + " " + o.subsector + " " + o.city + " " + o.desc).toLowerCase().includes(q)) &&
+    (!of.sector || o.sector === of.sector) && (!of.area || o.area === of.area) && (!of.type || o.type === of.type) &&
+    (!of.status || o.status === of.status) && (!of.hiring || o.roles > 0));
+  const key = of.sort;
+  list.sort((a,b) => key === "roles" ? (b.roles - a.roles) * of.dir : key === "status" ? (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)) * of.dir : String(a[key]).localeCompare(String(b[key])) * of.dir);
+  $("#o-res").textContent = `${list.length} of ${D.orgs.length} organizations`;
+  $("#o-body").innerHTML = list.slice(0, of.limit).map((o,i) => {
+    const s = STATUS[o.status];
+    const row = `<tr class="row" data-i="${esc(o.name)}" tabindex="0" aria-expanded="${of.open === o.name}">
+      <td><div class="org-name" dir="auto">${esc(o.name)}</div><div class="sub" dir="auto">${esc(o.subsector)}</div></td>
+      <td>${esc(o.sector)}</td><td>${esc(o.area)}${o.city ? `<div class="sub" dir="auto">${esc(o.city)}</div>` : ""}</td>
+      <td>${esc(TYPE_LABEL[o.type] || o.type)}</td>
+      <td><span class="status"><span class="dot" style="background:${s.color}"></span>${s.label}</span></td>
+      <td class="num">${o.roles || ""}</td></tr>`;
+    const det = of.open === o.name ? `<tr class="detail"><td colspan="6"><div class="detail-grid">
+      <div><b>About</b><span dir="auto">${esc(o.desc) || "—"}</span></div>
+      <div><b>Website</b>${o.website ? `<a href="${esc(safeUrl(o.website))}" target="_blank" rel="noopener">${esc(o.website.replace(/^https?:\/\//,""))}</a>` : "—"}</div>
+      <div><b>Careers page</b>${o.careers ? `<a href="${esc(safeUrl(o.careers))}" target="_blank" rel="noopener">Open careers page</a>` : esc(s.label)}${o.error ? `<div class="sub">${esc(o.error)}</div>` : ""}</div>
+      <div><b>Size</b>${esc(o.size) || "—"}</div>
+      ${o.roles ? `<div><b>Open roles</b><a href="#roles" onclick="rf.q=${esc(JSON.stringify(o.name))};document.getElementById('r-q').value=rf.q;renderRoles()">See ${o.roles} role${o.roles>1?"s":""}</a></div>` : ""}
+    </div></td></tr>` : "";
+    return row + det;
+  }).join("") || `<tr><td colspan="6"><div class="empty" style="border:0">No organizations match.</div></td></tr>`;
+  $("#o-more").hidden = list.length <= of.limit;
+}
+
+/* ---------- off-map ---------- */
+function renderOffmap(){
+  const q = $("#m-q").value.toLowerCase();
+  const list = D.offmap.filter(r => !q || (r.org + " " + r.title).toLowerCase().includes(q));
+  const orgs = new Set(list.map(r => r.org.toLowerCase()));
+  $("#m-res").textContent = `${list.length} roles at ${orgs.size} organizations`;
+  $("#m-body").innerHTML = list.map(r => `<tr><td class="org-name" dir="auto">${esc(r.org)}</td>
+    <td dir="auto"><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.title)}</a></td>
+    <td>${esc(r.source)}</td><td class="sub" style="white-space:nowrap">${ago(r.date)}</td></tr>`).join("")
+    || `<tr><td colspan="4"><div class="empty" style="border:0">Nothing outside your map right now.</div></td></tr>`;
+}
+
+/* ---------- coverage ---------- */
+function renderCoverage(){
+  const total = D.orgs.length, by = countBy(D.orgs, o => o.status);
+  const tiles = [["Organizations on map", total, "", ""]].concat(STATUS_ORDER.filter(k => by.get(k)).map(k => [STATUS[k].label, by.get(k), Math.round(by.get(k)/total*100) + "% of map", STATUS[k].color]));
+  $("#cv-tiles").innerHTML = tiles.map(([k,v,h,c]) => `<div class="tile"><div class="k">${c ? `<span class="sw" style="background:${c}"></span>` : ""}${k}</div><div class="v">${v}</div><div class="h">${h}</div></div>`).join("");
+  const present = STATUS_ORDER.filter(k => by.get(k));
+  $("#cv-legend").innerHTML = present.map(k => `<span><i style="background:${STATUS[k].color}"></i>${STATUS[k].label}</span>`).join("");
+  const sectors = D.sectors.filter(s => D.orgs.some(o => o.sector === s)).concat([...new Set(D.orgs.map(o => o.sector))].filter(s => !D.sectors.includes(s)));
+  const max = Math.max(...sectors.map(s => D.orgs.filter(o => o.sector === s).length));
+  $("#cv-bars").innerHTML = sectors.map(s => {
+    const os = D.orgs.filter(o => o.sector === s), c = countBy(os, o => o.status);
+    return `<div class="lab" title="${esc(s)}">${esc(s)}</div>
+      <div class="bar" style="width:${os.length/max*100}%">${present.filter(k => c.get(k)).map(k =>
+        `<div style="flex:${c.get(k)};background:${STATUS[k].color}" data-tip="${esc(s)}: ${c.get(k)} ${esc(STATUS[k].label.toLowerCase())} (${Math.round(c.get(k)/os.length*100)}%)"></div>`).join("")}</div>
+      <div class="tot">${os.length}</div>`;
+  }).join("");
+  const fix = D.orgs.filter(o => o.status === "unreachable" || o.status === "failed_today");
+  $("#cv-fix").innerHTML = fix.map(o => `<tr><td class="org-name" dir="auto">${esc(o.name)}</td><td>${esc(o.sector)}</td>
+    <td>${STATUS[o.status].label}${o.error ? `<div class="sub">${esc(o.error.slice(0,90))}</div>` : ""}</td>
+    <td><a href="${esc(safeUrl(o.careers || o.website))}" target="_blank" rel="noopener">Open</a></td></tr>`).join("")
+    || `<tr><td colspan="4" class="sub">Nothing to fix today.</td></tr>`;
+}
+
+/* ---------- wiring ---------- */
+function wire(){
+  checklist($("#r-sectors"), countBy(D.roles, r => r.sector), rf.sectors, D.sectors);
+  checklist($("#r-levels"), countBy(D.roles, r => r.level), rf.levels);
+  checklist($("#r-models"), countBy(D.roles, r => r.work_model), rf.models);
+  $("#r-q").oninput = e => { rf.q = e.target.value.trim(); renderRoles(); };
+  $("#r-sort").onchange = e => { rf.sort = e.target.value; renderRoles(); };
+  for (const [id, k] of [["#r-new","onlyNew"],["#r-gem","gem"],["#r-untracked","untracked"]])
+    $(id).onclick = e => { rf[k] = !rf[k]; e.currentTarget.setAttribute("aria-pressed", rf[k]); renderRoles(); };
+  $("#r-clear").onclick = () => {
+    Object.assign(rf, {q:"", onlyNew:false, gem:false, untracked:false}); rf.sectors.clear(); rf.levels.clear(); rf.models.clear();
+    $("#r-q").value = ""; document.querySelectorAll(".side input[type=checkbox]").forEach(c => c.checked = false);
+    document.querySelectorAll(".side .chip-btn").forEach(b => b.setAttribute("aria-pressed","false")); renderRoles();
+  };
+  document.addEventListener("change", e => {
+    if (e.target.classList.contains("track")){ setTrack(e.target.dataset.id, e.target.value); e.target.dataset.v = e.target.value;
+      if (!$("#v-tracker").hidden) renderTracker(); else if (rf.untracked) renderRoles(); }
+  });
+  $("#t-export").onclick = () => {
+    const rows = [["status","title","organization","sector","updated","url"], ...Object.values(tracker).map(t => [t.status,t.title,t.company,t.sector,t.updated,t.url])];
+    const csv = "﻿" + rows.map(r => r.map(x => `"${String(x ?? "").replace(/"/g,'""')}"`).join(",")).join("\n");
+    const a = Object.assign(document.createElement("a"), {href:URL.createObjectURL(new Blob([csv],{type:"text/csv"})), download:"my-applications.csv"}); a.click();
+  };
+
+  fillSelect($("#o-sector"), "Sector", D.sectors.filter(s => D.orgs.some(o => o.sector === s)));
+  fillSelect($("#o-area"), "Area", [...new Set(D.orgs.map(o => o.area).filter(Boolean))].sort());
+  fillSelect($("#o-type"), "Type", [...new Set(D.orgs.map(o => o.type).filter(Boolean))].sort(), t => TYPE_LABEL[t] || t);
+  fillSelect($("#o-status"), "Careers page", STATUS_ORDER.filter(k => D.orgs.some(o => o.status === k)), k => STATUS[k].label);
+  for (const k of ["sector","area","type","status"]) $("#o-" + k).onchange = e => { of[k] = e.target.value; of.limit = 100; renderOrgs(); };
+  $("#o-q").oninput = e => { of.q = e.target.value.trim(); of.limit = 100; renderOrgs(); };
+  $("#o-hiring").onclick = e => { of.hiring = !of.hiring; e.currentTarget.setAttribute("aria-pressed", of.hiring); renderOrgs(); };
+  $("#o-more").onclick = () => { of.limit += 200; renderOrgs(); };
+  document.querySelectorAll("th button[data-sort]").forEach(b => b.onclick = () => {
+    of.dir = of.sort === b.dataset.sort ? -of.dir : 1; of.sort = b.dataset.sort; renderOrgs(); });
+  const toggleOrg = tr => { if (!tr || !tr.classList.contains("row")) return; of.open = of.open === tr.dataset.i ? null : tr.dataset.i; renderOrgs(); };
+  $("#o-body").onclick = e => { if (!e.target.closest("a")) toggleOrg(e.target.closest("tr")); };
+  $("#o-body").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleOrg(e.target.closest("tr")); } };
+  $("#m-q").oninput = renderOffmap;
+
+  const tip = $("#tip");
+  $("#cv-bars").onmousemove = e => { const t = e.target.dataset.tip; if (!t){ tip.style.display = "none"; return; }
+    tip.textContent = t; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 270) + "px"; tip.style.top = e.clientY + 14 + "px"; };
+  $("#cv-bars").onmouseleave = () => tip.style.display = "none";
+  window.onhashchange = route;
+}
+
+fetch("data.json", {cache:"no-cache"}).then(r => r.json()).then(d => {
+  D = d;
+  const when = new Date(d.generated);
+  $("#updated").textContent = "Updated " + when.toLocaleString("en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+  $("#c-roles").textContent = d.roles.length;
+  $("#c-orgs").textContent = d.orgs.length;
+  $("#c-offmap").textContent = d.offmap.length || "";
+  saveTracker();
+  wire(); renderRoles(); renderOrgs(); renderOffmap(); renderCoverage(); route();
+}).catch(() => { document.querySelector("main").innerHTML = `<div class="empty" style="margin-top:40px">Couldn't load the radar data. Try reloading the page.</div>`; });
+</script>
+</body>
+</html>
