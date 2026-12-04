@@ -72,6 +72,7 @@ main{padding:24px 0 64px}
 .toggle-row{display:flex;flex-wrap:wrap;gap:6px}
 .chip-btn{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--ink-2)}
 .chip-btn:hover{border-color:var(--ink-3)}
+.chip-btn .n{opacity:.7;font-size:12px;margin-left:2px}
 .chip-btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent-ink);cursor:pointer;font-size:13px}
 
@@ -101,6 +102,12 @@ select.sel{border:1px solid var(--line-2);border-radius:8px;padding:7px 10px;bac
 .track[data-v=passed]{color:var(--ink-3)}
 @media (max-width:600px){.card{grid-template-columns:1fr}.card .right{flex-direction:row;align-items:center;justify-content:space-between}}
 
+.olinks{display:inline-flex;gap:4px;vertical-align:-3px;margin-left:6px}
+.olinks a{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:var(--ink-3);border:1px solid var(--line)}
+.olinks a:hover{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-wash)}
+.olinks a.approx{border-style:dashed}
+.olinks svg{width:13px;height:13px}
+.offone{color:var(--ink-2);font-size:13px;font-weight:400;margin-top:2px}
 .empty{background:var(--surface);border:1px dashed var(--line-2);border-radius:var(--r);padding:36px;text-align:center;color:var(--ink-2)}
 
 /* tables */
@@ -182,8 +189,12 @@ tr.detail td{background:var(--surface-2);padding:14px 18px}
     <div class="split">
       <aside class="side" aria-label="Filters">
         <input class="search" id="r-q" type="search" placeholder="Search title or organization" aria-label="Search roles">
+        <div class="fgroup"><h3>Added</h3><div class="toggle-row" id="r-added" role="group" aria-label="Added">
+          <button class="chip-btn" data-added="" aria-pressed="true">Any time</button>
+          <button class="chip-btn" data-added="7d" aria-pressed="false">Last 7 days <span class="n" id="n-7d"></span></button>
+          <button class="chip-btn" data-added="today" aria-pressed="false">Today <span class="n" id="n-today"></span></button>
+        </div></div>
         <div class="fgroup"><h3>Show</h3><div class="toggle-row">
-          <button class="chip-btn" id="r-new" aria-pressed="false">New today</button>
           <button class="chip-btn" id="r-gem" aria-pressed="false">Hidden gems</button>
           <button class="chip-btn" id="r-untracked" aria-pressed="false">Not tracked yet</button>
         </div></div>
@@ -234,7 +245,7 @@ tr.detail td{background:var(--surface-2);padding:14px 18px}
     <div class="lede"><h1>Outside your map</h1><p>Matching roles LinkedIn and the job boards found at organizations that aren't on your map (last 60 days). They're never emailed. To add one, tick it in the monthly review issue.</p></div>
     <div class="filters-row"><input class="search" id="m-q" type="search" placeholder="Search organization or title" aria-label="Search outside roles"><span class="res" id="m-res"></span></div>
     <div class="tablebox"><table>
-      <thead><tr><th>Organization</th><th>Role</th><th>Source</th><th>Seen</th></tr></thead>
+      <thead><tr><th style="min-width:260px">Organization</th><th>Role</th><th>Source</th><th>Seen</th></tr></thead>
       <tbody id="m-body"></tbody></table></div>
   </section>
 
@@ -273,9 +284,18 @@ const STATUS = {
 const STATUS_ORDER = ["page","failed_today","boards_only","unreachable","unchecked"];
 const TRACK = [["","Track…"],["saved","Saved"],["applied","Applied"],["interviewing","Interviewing"],["passed","Passed"]];
 const TKEY = "impact-pm-radar.tracker.v1";
+const ICON_WEB = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><path d="M1.8 8h12.4M8 1.7c1.8 1.8 2.6 4 2.6 6.3S9.8 12.5 8 14.3M8 1.7C6.2 3.5 5.4 5.7 5.4 8s.8 4.5 2.6 6.3"/></svg>`;
+const ICON_LI = `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.6 5.7h-2v8.1h2V5.7zM2.6 1.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM14.4 9.3c0-2.2-1.2-3.8-3.2-3.8-1.1 0-1.9.6-2.2 1.2V5.7H7v8.1h2V9.6c0-1.1.4-2 1.5-2s1.5.9 1.5 2.1v4.1h2.4V9.3z"/></svg>`;
+function orgLinks(website, linkedin, exact, name){
+  const w = website ? `<a href="${esc(safeUrl(website))}" target="_blank" rel="noopener" title="${esc(name)} website" aria-label="${esc(name)} website">${ICON_WEB}</a>` : "";
+  const l = linkedin ? `<a href="${esc(linkedin)}" target="_blank" rel="noopener" class="${exact ? "" : "approx"}" title="${exact ? esc(name) + " on LinkedIn" : "Search LinkedIn for " + esc(name)}" aria-label="${esc(name)} on LinkedIn">${ICON_LI}</a>` : "";
+  return w || l ? `<span class="olinks">${w}${l}</span>` : "";
+}
+let ORG_BY_NAME = new Map();
 let D, tracker = JSON.parse(localStorage.getItem(TKEY) || "{}");
 const saveTracker = () => { localStorage.setItem(TKEY, JSON.stringify(tracker)); $("#c-tracker").textContent = Object.keys(tracker).length || ""; };
 
+function daysOld(d){ return Math.round((new Date(D.date) - new Date(d)) / 864e5); }
 function ago(d){
   const days = Math.round((new Date(D.date) - new Date(d)) / 864e5);
   return days <= 0 ? "today" : days === 1 ? "yesterday" : days < 30 ? `${days} days ago` : new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
@@ -293,7 +313,7 @@ function route(){
 }
 
 /* ---------- roles ---------- */
-const rf = {q:"", sectors:new Set(), levels:new Set(), models:new Set(), onlyNew:false, gem:false, untracked:false, sort:"new"};
+const rf = {q:"", sectors:new Set(), levels:new Set(), models:new Set(), added:"", gem:false, untracked:false, sort:"new"};
 function checklist(el, counts, set, order){
   const keys = order ? order.filter(k => counts.has(k)).concat([...counts.keys()].filter(k => !order.includes(k))) : [...counts.keys()].sort();
   el.innerHTML = keys.map(k => `<label class="check"><input type="checkbox" value="${esc(k)}"><span dir="auto">${esc(k)}</span><span class="n">${counts.get(k)}</span></label>`).join("") || `<span class="sub">—</span>`;
@@ -304,7 +324,8 @@ function rolePass(r){
   if (rf.sectors.size && !rf.sectors.has(r.sector)) return false;
   if (rf.levels.size && !rf.levels.has(r.level)) return false;
   if (rf.models.size && !rf.models.has(r.work_model)) return false;
-  if (rf.onlyNew && !r.is_new) return false;
+  if (rf.added === "today" && !r.is_new) return false;
+  if (rf.added === "7d" && daysOld(r.first_seen) > 6) return false;
   if (rf.gem && !r.hidden_gem) return false;
   if (rf.untracked && tracker[r.id]) return false;
   return true;
@@ -319,9 +340,9 @@ function renderRoles(){
     <article class="card">
       <div>
         <a class="t" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" dir="auto">${esc(r.title)}</a>
-        <div dir="auto"><span class="co">${esc(r.company)}</span>${r.one_liner ? ` <span class="one">· ${esc(r.one_liner)}</span>` : ""}</div>
+        <div dir="auto"><span class="co">${esc(r.company)}</span>${(o => o ? orgLinks(o.website, o.linkedin, o.linkedin_exact, o.name) : "")(ORG_BY_NAME.get(r.company))}${r.one_liner ? ` <span class="one">· ${esc(r.one_liner)}</span>` : ""}</div>
         <div class="meta">
-          ${r.is_new ? `<span class="tag new">New today</span>` : ""}
+          ${r.is_new ? `<span class="tag new">New today</span>` : daysOld(r.first_seen) <= 6 ? `<span class="tag new">New this week</span>` : ""}
           ${r.hidden_gem ? `<span class="tag gem" title="On the organization's own careers page, not on LinkedIn">Hidden gem</span>` : ""}
           <span class="tag sector">${esc(r.sector)}</span>
           ${[r.level, r.work_model, r.city].filter(Boolean).map(x => `<span class="tag" dir="auto">${esc(x)}</span>`).join("")}
@@ -374,13 +395,14 @@ function renderOrgs(){
   $("#o-body").innerHTML = list.slice(0, of.limit).map((o,i) => {
     const s = STATUS[o.status];
     const row = `<tr class="row" data-i="${esc(o.name)}" tabindex="0" aria-expanded="${of.open === o.name}">
-      <td><div class="org-name" dir="auto">${esc(o.name)}</div><div class="sub" dir="auto">${esc(o.subsector)}</div></td>
+      <td><div class="org-name" dir="auto">${esc(o.name)}${orgLinks(o.website, o.linkedin, o.linkedin_exact, o.name)}</div><div class="sub" dir="auto">${esc(o.subsector)}</div></td>
       <td>${esc(o.sector)}</td><td>${esc(o.area)}${o.city ? `<div class="sub" dir="auto">${esc(o.city)}</div>` : ""}</td>
       <td>${esc(TYPE_LABEL[o.type] || o.type)}</td>
       <td><span class="status"><span class="dot" style="background:${s.color}"></span>${s.label}</span></td>
       <td class="num">${o.roles || ""}</td></tr>`;
     const det = of.open === o.name ? `<tr class="detail"><td colspan="6"><div class="detail-grid">
       <div><b>About</b><span dir="auto">${esc(o.desc) || "—"}</span></div>
+      <div><b>LinkedIn</b><a href="${esc(o.linkedin)}" target="_blank" rel="noopener">${o.linkedin_exact ? "Company page" : "Search on LinkedIn"}</a></div>
       <div><b>Website</b>${o.website ? `<a href="${esc(safeUrl(o.website))}" target="_blank" rel="noopener">${esc(o.website.replace(/^https?:\/\//,""))}</a>` : "—"}</div>
       <div><b>Careers page</b>${o.careers ? `<a href="${esc(safeUrl(o.careers))}" target="_blank" rel="noopener">Open careers page</a>` : esc(s.label)}${o.error ? `<div class="sub">${esc(o.error)}</div>` : ""}</div>
       <div><b>Size</b>${esc(o.size) || "—"}</div>
@@ -394,10 +416,10 @@ function renderOrgs(){
 /* ---------- off-map ---------- */
 function renderOffmap(){
   const q = $("#m-q").value.toLowerCase();
-  const list = D.offmap.filter(r => !q || (r.org + " " + r.title).toLowerCase().includes(q));
+  const list = D.offmap.filter(r => !q || (r.org + " " + r.title + " " + (r.one_liner || "")).toLowerCase().includes(q));
   const orgs = new Set(list.map(r => r.org.toLowerCase()));
   $("#m-res").textContent = `${list.length} roles at ${orgs.size} organizations`;
-  $("#m-body").innerHTML = list.map(r => `<tr><td class="org-name" dir="auto">${esc(r.org)}</td>
+  $("#m-body").innerHTML = list.map(r => `<tr><td class="org-name" dir="auto">${esc(r.org)}${orgLinks(r.website, r.linkedin, r.linkedin_exact, r.org)}${r.one_liner ? `<div class="offone">${esc(r.one_liner)}</div>` : ""}</td>
     <td dir="auto"><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.title)}</a></td>
     <td>${esc(r.source)}</td><td class="sub" style="white-space:nowrap">${ago(r.date)}</td></tr>`).join("")
     || `<tr><td colspan="4"><div class="empty" style="border:0">Nothing outside your map right now.</div></td></tr>`;
@@ -433,12 +455,17 @@ function wire(){
   checklist($("#r-models"), countBy(D.roles, r => r.work_model), rf.models);
   $("#r-q").oninput = e => { rf.q = e.target.value.trim(); renderRoles(); };
   $("#r-sort").onchange = e => { rf.sort = e.target.value; renderRoles(); };
-  for (const [id, k] of [["#r-new","onlyNew"],["#r-gem","gem"],["#r-untracked","untracked"]])
+  const setAdded = v => { rf.added = v; document.querySelectorAll("#r-added .chip-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.added === v)); renderRoles(); };
+  $("#r-added").onclick = e => { const b = e.target.closest(".chip-btn"); if (b) setAdded(b.dataset.added); };
+  $("#n-7d").textContent = D.roles.filter(r => daysOld(r.first_seen) <= 6).length;
+  $("#n-today").textContent = D.roles.filter(r => r.is_new).length;
+  if (new URLSearchParams(location.hash.split("?")[1] || "").get("added") === "7d") setAdded("7d");
+  for (const [id, k] of [["#r-gem","gem"],["#r-untracked","untracked"]])
     $(id).onclick = e => { rf[k] = !rf[k]; e.currentTarget.setAttribute("aria-pressed", rf[k]); renderRoles(); };
   $("#r-clear").onclick = () => {
-    Object.assign(rf, {q:"", onlyNew:false, gem:false, untracked:false}); rf.sectors.clear(); rf.levels.clear(); rf.models.clear();
+    Object.assign(rf, {q:"", added:"", gem:false, untracked:false}); rf.sectors.clear(); rf.levels.clear(); rf.models.clear();
     $("#r-q").value = ""; document.querySelectorAll(".side input[type=checkbox]").forEach(c => c.checked = false);
-    document.querySelectorAll(".side .chip-btn").forEach(b => b.setAttribute("aria-pressed","false")); renderRoles();
+    document.querySelectorAll(".side .chip-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.added === "" ? "true" : "false")); renderRoles();
   };
   document.addEventListener("change", e => {
     if (e.target.classList.contains("track")){ setTrack(e.target.dataset.id, e.target.value); e.target.dataset.v = e.target.value;
@@ -474,6 +501,7 @@ function wire(){
 
 fetch("data.json", {cache:"no-cache"}).then(r => r.json()).then(d => {
   D = d;
+  ORG_BY_NAME = new Map(d.orgs.map(o => [o.name, o]));
   const when = new Date(d.generated);
   $("#updated").textContent = "Updated " + when.toLocaleString("en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
   $("#c-roles").textContent = d.roles.length;
