@@ -108,6 +108,12 @@ select.sel{border:1px solid var(--line-2);border-radius:8px;padding:7px 10px;bac
 .olinks a.approx{border-style:dashed}
 .olinks svg{width:13px;height:13px}
 .offone{color:var(--ink-2);font-size:13px;font-weight:400;margin-top:2px}
+.sumtxt{color:var(--ink-2);font-size:14px;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.sumtxt.open{-webkit-line-clamp:unset;display:block}
+.srcs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:8px}
+.srcs a{text-decoration:none}.srcs a:hover{text-decoration:underline}
+.tag.warn{color:var(--gem);border:1px dashed var(--gem);background:transparent}
+.hint{font-size:13px;color:var(--ink-3);margin:0 0 12px}
 .empty{background:var(--surface);border:1px dashed var(--line-2);border-radius:var(--r);padding:36px;text-align:center;color:var(--ink-2)}
 
 /* tables */
@@ -185,7 +191,7 @@ tr.detail td{background:var(--surface-2);padding:14px 18px}
 <main class="wrap">
   <!-- ROLES -->
   <section id="v-roles" data-view="roles">
-    <div class="lede"><h1>Open roles</h1><p>Senior PM, Product Owner and Innovation roles at Israeli impact organizations.</p></div>
+    <div class="lede"><h1>Open roles</h1><p>Product, Product Owner and Innovation roles at the organizations on your map, in the Center, Jerusalem or remote. Each one was opened and checked.</p></div>
     <div class="split">
       <aside class="side" aria-label="Filters">
         <input class="search" id="r-q" type="search" placeholder="Search title or organization" aria-label="Search roles">
@@ -199,13 +205,15 @@ tr.detail td{background:var(--surface-2);padding:14px 18px}
           <button class="chip-btn" id="r-untracked" aria-pressed="false">Not tracked yet</button>
         </div></div>
         <div class="fgroup"><h3>Sector</h3><div id="r-sectors"></div></div>
+        <div class="fgroup"><h3>Role type</h3><div id="r-kinds"></div></div>
+        <div class="fgroup"><h3>Area</h3><div id="r-areas"></div></div>
         <div class="fgroup"><h3>Level</h3><div id="r-levels"></div></div>
         <div class="fgroup"><h3>Work model</h3><div id="r-models"></div></div>
         <button class="linkbtn" id="r-clear">Clear all filters</button>
       </aside>
       <div>
         <div class="toolbar"><span class="res" id="r-res"></span>
-          <select class="sel" id="r-sort" aria-label="Sort roles"><option value="new">Newest first</option><option value="company">Organization A–Z</option><option value="sector">Sector</option></select>
+          <select class="sel" id="r-sort" aria-label="Sort roles"><option value="new">Newest first</option><option value="found">Recently added</option><option value="company">Organization A–Z</option><option value="sector">Sector</option></select>
         </div>
         <div class="cards" id="r-list"></div>
       </div>
@@ -216,7 +224,7 @@ tr.detail td{background:var(--surface-2);padding:14px 18px}
   <section id="v-tracker" data-view="tracker" hidden>
     <div class="lede"><h1>My tracker</h1><p>Roles you marked. Saved in this browser only, nothing is sent anywhere.</p></div>
     <div class="board" id="t-board"></div>
-    <p class="note">Tip: mark roles from the Open roles list with the dropdown on each card. A role that disappears from the radar stays here, marked "no longer listed". <button class="linkbtn" id="t-export">Export as CSV</button></p>
+    <p class="note">Tip: mark roles from the Open roles list with the dropdown on each card. A role that disappears from the radar stays here, marked closed. Roles you mark Passed disappear from the list. <button class="linkbtn" id="t-export">Export as CSV</button></p>
   </section>
 
   <!-- ORGS -->
@@ -242,26 +250,35 @@ tr.detail td{background:var(--surface-2);padding:14px 18px}
 
   <!-- OFFMAP -->
   <section id="v-offmap" data-view="offmap" hidden>
-    <div class="lede"><h1>Outside your map</h1><p>Matching roles LinkedIn and the job boards found at organizations that aren't on your map (last 60 days). They're never emailed. To add one, tick it in the monthly review issue.</p></div>
-    <div class="filters-row"><input class="search" id="m-q" type="search" placeholder="Search organization or title" aria-label="Search outside roles"><span class="res" id="m-res"></span></div>
-    <div class="tablebox"><table>
-      <thead><tr><th style="min-width:260px">Organization</th><th>Role</th><th>Source</th><th>Seen</th></tr></thead>
-      <tbody id="m-body"></tbody></table></div>
+    <div class="lede"><h1>Outside your map</h1><p>Matching roles at organizations you haven't mapped, from the last 30 days. By default you see the ones that look like your sectors. To add an organization to the map, tick it in the monthly review issue.</p></div>
+    <div class="filters-row">
+      <input class="search" id="m-q" type="search" placeholder="Search organization or title" aria-label="Search outside roles">
+      <button class="chip-btn" id="m-fit" aria-pressed="true">Fits my sectors <span class="n" id="n-fit"></span></button>
+      <button class="chip-btn" id="m-all" aria-pressed="false">Everything <span class="n" id="n-all"></span></button>
+      <select class="sel" id="m-sector" aria-label="Sector"></select>
+      <span class="res" id="m-res"></span></div>
+    <div class="cards" id="m-body"></div>
+    <button class="more" id="m-more" hidden>Show more</button>
   </section>
 
   <!-- COVERAGE -->
   <section id="v-coverage" data-view="coverage" hidden>
-    <div class="lede"><h1>Coverage</h1><p>How well the radar can see each organization's openings.</p></div>
+    <div class="lede"><h1>Coverage</h1><p>What the radar could actually read today, not only whether a careers address exists.</p></div>
     <div class="tiles" id="cv-tiles"></div>
     <div class="panel">
-      <h2>Careers pages by sector</h2>
-      <p class="sub">Organizations without a page are still covered through LinkedIn and the job boards.</p>
+      <h2>Reading status by sector</h2>
+      <p class="sub">Every organization is also looked for on LinkedIn and the job boards.</p>
       <div class="legend" id="cv-legend"></div>
       <div class="bars" id="cv-bars" role="img" aria-label="Careers page coverage by sector"></div>
     </div>
     <div class="panel">
+      <h2>Other sources today</h2>
+      <p class="sub">A source that suddenly reads 0 has probably changed its layout.</p>
+      <div class="tablebox" style="box-shadow:none"><table><thead><tr><th>Source</th><th>Read today</th><th>Notes</th></tr></thead><tbody id="cv-src"></tbody></table></div>
+    </div>
+    <div class="panel">
       <h2>Worth a look</h2>
-      <p class="sub">Pages that didn't load: they're retried automatically. If you know an organization's careers page, add it in <code>data/careers_overrides.csv</code>.</p>
+      <p class="sub">Careers pages the radar can't read. They're retried every day and searched for again every month. If you know the right page, add it in <code>data/careers_overrides.csv</code>.</p>
       <div class="tablebox" style="box-shadow:none"><table>
         <thead><tr><th>Organization</th><th>Sector</th><th>Problem</th><th>Link</th></tr></thead>
         <tbody id="cv-fix"></tbody></table></div>
@@ -275,13 +292,17 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : (u ? "https://" + u : "");
 const STATUS = {
-  page:{label:"Careers page", color:"var(--s1)"},
-  failed_today:{label:"Page didn't load today", color:"var(--s5)"},
-  boards_only:{label:"No page, boards only", color:"var(--s2)"},
-  unreachable:{label:"Site unreachable", color:"var(--s3)"},
-  unchecked:{label:"Not checked yet", color:"var(--s4)"},
+  read:{label:"Job list read", color:"var(--s3)"},
+  read_empty:{label:"Read, no openings now", color:"var(--s1)"},
+  unread:{label:"No job list visible", color:"var(--s4)"},
+  failed_today:{label:"Didn't load today", color:"var(--s5)"},
+  broken:{label:"Careers link broken", color:"var(--crit)"},
+  boards_only:{label:"No careers page", color:"var(--line-2)"},
+  unreachable:{label:"Website unreachable", color:"var(--s2)"},
+  unchecked:{label:"Not checked yet", color:"var(--ink-3)"},
 };
-const STATUS_ORDER = ["page","failed_today","boards_only","unreachable","unchecked"];
+const STATUS_ORDER = ["read","read_empty","unread","failed_today","broken","boards_only","unreachable","unchecked"];
+const KIND = r => r.family === "innovation" ? "Innovation" : r.kind === "commercial" ? "Commercial / brand product" : r.family === "product_owner_apm" ? "Product owner" : "Product management";
 const TRACK = [["","Track…"],["saved","Saved"],["applied","Applied"],["interviewing","Interviewing"],["passed","Passed"]];
 const TKEY = "impact-pm-radar.tracker.v1";
 const ICON_WEB = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><path d="M1.8 8h12.4M8 1.7c1.8 1.8 2.6 4 2.6 6.3S9.8 12.5 8 14.3M8 1.7C6.2 3.5 5.4 5.7 5.4 8s.8 4.5 2.6 6.3"/></svg>`;
@@ -300,6 +321,7 @@ function ago(d){
   const days = Math.round((new Date(D.date) - new Date(d)) / 864e5);
   return days <= 0 ? "today" : days === 1 ? "yesterday" : days < 30 ? `${days} days ago` : new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
 }
+const shortPlace = p => { const x = p.split(/\s*[,/]\s*/).filter((v,i,a) => v && !/^(israel|il|.* district)$/i.test(v) && a.indexOf(v) === i); const t = x.slice(0,2).join(", ") || p; return t.length > 34 ? t.slice(0,32).replace(/\s+\S*$/, "") + "…" : t; };
 function countBy(arr, f){ const m = new Map(); for (const x of arr){ const k = f(x); if (k) m.set(k, (m.get(k)||0)+1); } return m; }
 
 /* ---------- routing ---------- */
@@ -313,17 +335,19 @@ function route(){
 }
 
 /* ---------- roles ---------- */
-const rf = {q:"", sectors:new Set(), levels:new Set(), models:new Set(), added:"", gem:false, untracked:false, sort:"new"};
+const rf = {q:"", sectors:new Set(), levels:new Set(), models:new Set(), kinds:new Set(), areas:new Set(), added:"", gem:false, untracked:false, sort:"new"};
 function checklist(el, counts, set, order){
   const keys = order ? order.filter(k => counts.has(k)).concat([...counts.keys()].filter(k => !order.includes(k))) : [...counts.keys()].sort();
   el.innerHTML = keys.map(k => `<label class="check"><input type="checkbox" value="${esc(k)}"><span dir="auto">${esc(k)}</span><span class="n">${counts.get(k)}</span></label>`).join("") || `<span class="sub">—</span>`;
   el.onchange = e => { e.target.checked ? set.add(e.target.value) : set.delete(e.target.value); renderRoles(); };
 }
 function rolePass(r){
-  if (rf.q){ const q = rf.q.toLowerCase(); if (!(r.title + " " + r.company + " " + r.one_liner).toLowerCase().includes(q)) return false; }
+  if (rf.q){ const q = rf.q.toLowerCase(); if (!(r.title + " " + r.company + " " + r.one_liner + " " + r.summary).toLowerCase().includes(q)) return false; }
   if (rf.sectors.size && !rf.sectors.has(r.sector)) return false;
   if (rf.levels.size && !rf.levels.has(r.level)) return false;
   if (rf.models.size && !rf.models.has(r.work_model)) return false;
+  if (rf.kinds.size && !rf.kinds.has(KIND(r))) return false;
+  if (rf.areas.size && !rf.areas.has(r.area)) return false;
   if (rf.added === "today" && !r.is_new) return false;
   if (rf.added === "7d" && daysOld(r.first_seen) > 6) return false;
   if (rf.gem && !r.hidden_gem) return false;
@@ -335,22 +359,29 @@ function renderRoles(){
   const so = D.sectors;
   if (rf.sort === "company") list.sort((a,b) => a.company.localeCompare(b.company));
   else if (rf.sort === "sector") list.sort((a,b) => (so.indexOf(a.sector)-so.indexOf(b.sector)) || a.company.localeCompare(b.company));
-  $("#r-res").textContent = `${list.length} of ${D.roles.length} roles`;
+  else if (rf.sort === "found") list.sort((a,b) => b.first_seen.localeCompare(a.first_seen));
+  const passed = list.filter(r => tracker[r.id]?.status === "passed").length;
+  list = list.filter(r => tracker[r.id]?.status !== "passed");
+  $("#r-res").textContent = `${list.length} of ${D.roles.length} roles` + (passed ? ` · ${passed} you passed on hidden` : "");
   $("#r-list").innerHTML = list.length ? list.map(r => `
     <article class="card">
       <div>
         <a class="t" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" dir="auto">${esc(r.title)}</a>
         <div dir="auto"><span class="co">${esc(r.company)}</span>${(o => o ? orgLinks(o.website, o.linkedin, o.linkedin_exact, o.name) : "")(ORG_BY_NAME.get(r.company))}${r.one_liner ? ` <span class="one">· ${esc(r.one_liner)}</span>` : ""}</div>
+        ${r.summary ? `<p class="sumtxt" dir="auto" title="Click to expand">${esc(r.summary)}</p>` : ""}
         <div class="meta">
           ${r.is_new ? `<span class="tag new">New today</span>` : daysOld(r.first_seen) <= 6 ? `<span class="tag new">New this week</span>` : ""}
           ${r.hidden_gem ? `<span class="tag gem" title="On the organization's own careers page, not on LinkedIn">Hidden gem</span>` : ""}
           <span class="tag sector">${esc(r.sector)}</span>
-          ${[r.level, r.work_model, r.city].filter(Boolean).map(x => `<span class="tag" dir="auto">${esc(x)}</span>`).join("")}
-          <span class="tag" title="Where the radar found it">${esc(r.source)}</span>
+          ${KIND(r) !== "Product management" ? `<span class="tag">${KIND(r)}</span>` : ""}
+          ${[r.level !== "Level not stated" && r.level, r.years, r.work_model].filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join("")}
+          ${r.city ? `<span class="tag" dir="auto" title="${r.city_guess ? "The job page doesn't say where; this is the organization's city" : "From the job page"}">${esc(shortPlace(r.city))}${r.city_guess ? " (office)" : ""}</span>` : ""}
+          ${daysOld(r.checked) > 0 ? `<span class="tag warn" title="The page couldn't be opened today">Last confirmed ${ago(r.checked)}</span>` : ""}
         </div>
+        <div class="srcs">${r.links.map(l => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>
       </div>
       <div class="right">
-        <span class="age" title="First seen ${esc(r.first_seen)}">${ago(r.first_seen)}</span>
+        <span class="age" title="Added to the radar ${esc(r.first_seen)}">${r.posted ? "Posted " + ago(r.posted) : "Added " + ago(r.first_seen)}</span>
         <select class="track" data-id="${esc(r.id)}" data-v="${esc(tracker[r.id]?.status || "")}" aria-label="Track this role">
           ${TRACK.map(([v,l]) => `<option value="${v}" ${(tracker[r.id]?.status || "") === v ? "selected" : ""}>${l}</option>`).join("")}
         </select>
@@ -358,7 +389,7 @@ function renderRoles(){
     </article>`).join("") : `<div class="empty">No roles match these filters. <button class="linkbtn" onclick="document.getElementById('r-clear').click()">Clear filters</button></div>`;
 }
 function setTrack(id, status){
-  const r = D.roles.find(x => x.id === id) || tracker[id];
+  const r = D.roles.find(x => x.id === id) || D.offmap.map(offRole).find(x => x.id === id) || tracker[id];
   if (!status) delete tracker[id];
   else tracker[id] = {status, title:r.title, company:r.company, url:r.url, sector:r.sector, updated:new Date().toISOString().slice(0,10)};
   saveTracker();
@@ -366,12 +397,13 @@ function setTrack(id, status){
 
 /* ---------- tracker ---------- */
 function renderTracker(){
-  const live = new Set(D.roles.map(r => r.id));
+  const live = new Set(D.roles.map(r => r.id).concat(D.offmap.map(r => offRole(r).id)));
+  const closed = new Map((D.closed || []).map(c => [c.id, c.closed]));
   $("#t-board").innerHTML = TRACK.slice(1).map(([v,l]) => {
     const items = Object.entries(tracker).filter(([,t]) => t.status === v);
     return `<div class="col"><h3><span>${l}</span><span class="count">${items.length}</span></h3>
       ${items.map(([id,t]) => `<div class="mini"><a href="${esc(safeUrl(t.url))}" target="_blank" rel="noopener" dir="auto">${esc(t.title)}</a>
-        <div class="sub" dir="auto">${esc(t.company)} · ${esc(t.updated)} ${live.has(id) ? "" : `<span class="gone">· no longer listed</span>`}</div>
+        <div class="sub" dir="auto">${esc(t.company)} · ${esc(t.updated)} ${live.has(id) ? "" : `<span class="gone">· ${closed.has(id) ? "closed " + ago(closed.get(id)) : "no longer listed"}</span>`}</div>
         <select class="track" data-id="${esc(id)}" data-v="${v}" aria-label="Move">${TRACK.map(([o,ol]) => `<option value="${o}" ${o===v?"selected":""}>${o ? ol : "Remove"}</option>`).join("")}</select></div>`).join("")
         || `<p class="sub">Nothing here yet.</p>`}</div>`;
   }).join("");
@@ -404,7 +436,8 @@ function renderOrgs(){
       <div><b>About</b><span dir="auto">${esc(o.desc) || "—"}</span></div>
       <div><b>LinkedIn</b><a href="${esc(o.linkedin)}" target="_blank" rel="noopener">${o.linkedin_exact ? "Company page" : "Search on LinkedIn"}</a></div>
       <div><b>Website</b>${o.website ? `<a href="${esc(safeUrl(o.website))}" target="_blank" rel="noopener">${esc(o.website.replace(/^https?:\/\//,""))}</a>` : "—"}</div>
-      <div><b>Careers page</b>${o.careers ? `<a href="${esc(safeUrl(o.careers))}" target="_blank" rel="noopener">Open careers page</a>` : esc(s.label)}${o.error ? `<div class="sub">${esc(o.error)}</div>` : ""}</div>
+      <div><b>Careers page</b>${o.careers ? `<a href="${esc(safeUrl(o.careers))}" target="_blank" rel="noopener">Open careers page</a>` : esc(s.label)}
+        <div class="sub">${o.status === "read" ? `${o.jobs_seen} job titles read today` : o.careers ? esc(s.label) + (o.last_read ? `, last read ${ago(o.last_read)}` : "") : ""}${o.li_search ? " · searched by name on LinkedIn daily" : ""}</div></div>
       <div><b>Size</b>${esc(o.size) || "—"}</div>
       ${o.roles ? `<div><b>Open roles</b><a href="#roles" onclick="rf.q=${esc(JSON.stringify(o.name))};document.getElementById('r-q').value=rf.q;renderRoles()">See ${o.roles} role${o.roles>1?"s":""}</a></div>` : ""}
     </div></td></tr>` : "";
@@ -414,15 +447,24 @@ function renderOrgs(){
 }
 
 /* ---------- off-map ---------- */
+const mf = {fit:true, sector:"", limit:60};
+const offRole = r => ({id:"off|" + r.org.toLowerCase() + "|" + r.title.toLowerCase(), title:r.title, company:r.org, url:r.url, sector:r.sector || "Outside map"});
 function renderOffmap(){
   const q = $("#m-q").value.toLowerCase();
-  const list = D.offmap.filter(r => !q || (r.org + " " + r.title + " " + (r.one_liner || "")).toLowerCase().includes(q));
+  let list = D.offmap.filter(r => (!mf.fit || r.sector) && (!mf.sector || r.sector === mf.sector) &&
+    (!q || (r.org + " " + r.title + " " + r.one_liner + " " + r.summary).toLowerCase().includes(q)) && tracker[offRole(r).id]?.status !== "passed");
   const orgs = new Set(list.map(r => r.org.toLowerCase()));
   $("#m-res").textContent = `${list.length} roles at ${orgs.size} organizations`;
-  $("#m-body").innerHTML = list.map(r => `<tr><td class="org-name" dir="auto">${esc(r.org)}${orgLinks(r.website, r.linkedin, r.linkedin_exact, r.org)}${r.one_liner ? `<div class="offone">${esc(r.one_liner)}</div>` : ""}</td>
-    <td dir="auto"><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.title)}</a></td>
-    <td>${esc(r.source)}</td><td class="sub" style="white-space:nowrap">${ago(r.date)}</td></tr>`).join("")
-    || `<tr><td colspan="4"><div class="empty" style="border:0">Nothing outside your map right now.</div></td></tr>`;
+  $("#m-body").innerHTML = list.slice(0, mf.limit).map(r => { const id = offRole(r).id, st = tracker[id]?.status || ""; return `<article class="card"><div>
+      <a class="t" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" dir="auto">${esc(r.title)}</a>
+      <div dir="auto"><span class="co">${esc(r.org)}</span>${/undisclosed|confidential|חסוי/i.test(r.org) ? "" : orgLinks(r.website, r.linkedin, r.linkedin_exact, r.org)}${r.one_liner ? ` <span class="one">· ${esc(r.one_liner)}</span>` : ""}</div>
+      ${r.summary ? `<p class="sumtxt" dir="auto" title="Click to expand">${esc(r.summary)}</p>` : ""}
+      <div class="meta">${r.sector ? `<span class="tag sector" title="Matched on: ${esc(r.why)}">${esc(r.sector)}</span>` : ""}
+        ${[r.level !== "Level not stated" && r.level, r.years, r.location && shortPlace(r.location), r.source].filter(Boolean).map(x => `<span class="tag" dir="auto">${esc(x)}</span>`).join("")}</div>
+    </div><div class="right"><span class="age">${r.posted ? "Posted " + ago(r.posted) : "Seen " + ago(r.date)}</span>
+      <select class="track" data-id="${esc(id)}" data-v="${esc(st)}" aria-label="Track this role">${TRACK.map(([v,l]) => `<option value="${v}" ${st === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></article>`; }).join("")
+    || `<div class="empty">Nothing here right now.</div>`;
+  $("#m-more").hidden = list.length <= mf.limit;
 }
 
 /* ---------- coverage ---------- */
@@ -441,17 +483,22 @@ function renderCoverage(){
         `<div style="flex:${c.get(k)};background:${STATUS[k].color}" data-tip="${esc(s)}: ${c.get(k)} ${esc(STATUS[k].label.toLowerCase())} (${Math.round(c.get(k)/os.length*100)}%)"></div>`).join("")}</div>
       <div class="tot">${os.length}</div>`;
   }).join("");
-  const fix = D.orgs.filter(o => o.status === "unreachable" || o.status === "failed_today");
+  const fix = D.orgs.filter(o => ["unread","broken","failed_today","unreachable"].includes(o.status));
   $("#cv-fix").innerHTML = fix.map(o => `<tr><td class="org-name" dir="auto">${esc(o.name)}</td><td>${esc(o.sector)}</td>
     <td>${STATUS[o.status].label}${o.error ? `<div class="sub">${esc(o.error.slice(0,90))}</div>` : ""}</td>
     <td><a href="${esc(safeUrl(o.careers || o.website))}" target="_blank" rel="noopener">Open</a></td></tr>`).join("")
     || `<tr><td colspan="4" class="sub">Nothing to fix today.</td></tr>`;
+  const src = D.sources || {}, li = src.linkedin;
+  $("#cv-src").innerHTML = (li ? `<tr><td class="org-name">LinkedIn</td><td>${li.openings} openings</td><td class="sub">${li.keywords_done} of ${li.keywords} keyword searches, ${li.orgs_done} of ${li.orgs} mapped organizations searched directly${li.cut_off ? ". Stopped early: LinkedIn limited the requests" : ""}</td></tr>` : "")
+    + Object.entries(src.boards || {}).map(([n,c]) => `<tr><td class="org-name">${esc(n)}</td><td>${c} openings</td><td class="sub">${c ? "" : "Read nothing: check this source"}</td></tr>`).join("");
 }
 
 /* ---------- wiring ---------- */
 function wire(){
   checklist($("#r-sectors"), countBy(D.roles, r => r.sector), rf.sectors, D.sectors);
   checklist($("#r-levels"), countBy(D.roles, r => r.level), rf.levels);
+  checklist($("#r-kinds"), countBy(D.roles, KIND), rf.kinds);
+  checklist($("#r-areas"), countBy(D.roles, r => r.area), rf.areas);
   checklist($("#r-models"), countBy(D.roles, r => r.work_model), rf.models);
   $("#r-q").oninput = e => { rf.q = e.target.value.trim(); renderRoles(); };
   $("#r-sort").onchange = e => { rf.sort = e.target.value; renderRoles(); };
@@ -463,13 +510,13 @@ function wire(){
   for (const [id, k] of [["#r-gem","gem"],["#r-untracked","untracked"]])
     $(id).onclick = e => { rf[k] = !rf[k]; e.currentTarget.setAttribute("aria-pressed", rf[k]); renderRoles(); };
   $("#r-clear").onclick = () => {
-    Object.assign(rf, {q:"", added:"", gem:false, untracked:false}); rf.sectors.clear(); rf.levels.clear(); rf.models.clear();
+    Object.assign(rf, {q:"", added:"", gem:false, untracked:false}); rf.sectors.clear(); rf.levels.clear(); rf.models.clear(); rf.kinds.clear(); rf.areas.clear();
     $("#r-q").value = ""; document.querySelectorAll(".side input[type=checkbox]").forEach(c => c.checked = false);
     document.querySelectorAll(".side .chip-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.added === "" ? "true" : "false")); renderRoles();
   };
   document.addEventListener("change", e => {
     if (e.target.classList.contains("track")){ setTrack(e.target.dataset.id, e.target.value); e.target.dataset.v = e.target.value;
-      if (!$("#v-tracker").hidden) renderTracker(); else if (rf.untracked) renderRoles(); }
+      if (!$("#v-tracker").hidden) renderTracker(); else if (!$("#v-offmap").hidden) { if (e.target.value === "passed") renderOffmap(); } else if (rf.untracked || e.target.value === "passed") renderRoles(); }
   });
   $("#t-export").onclick = () => {
     const rows = [["status","title","organization","sector","updated","url"], ...Object.values(tracker).map(t => [t.status,t.title,t.company,t.sector,t.updated,t.url])];
@@ -491,6 +538,14 @@ function wire(){
   $("#o-body").onclick = e => { if (!e.target.closest("a")) toggleOrg(e.target.closest("tr")); };
   $("#o-body").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleOrg(e.target.closest("tr")); } };
   $("#m-q").oninput = renderOffmap;
+  const fits = D.offmap.filter(r => r.sector);
+  $("#n-fit").textContent = fits.length; $("#n-all").textContent = D.offmap.length;
+  fillSelect($("#m-sector"), "Sector", D.sectors.filter(x => fits.some(r => r.sector === x)));
+  $("#m-sector").onchange = e => { mf.sector = e.target.value; renderOffmap(); };
+  const setFit = v => { mf.fit = v; $("#m-fit").setAttribute("aria-pressed", v); $("#m-all").setAttribute("aria-pressed", !v); renderOffmap(); };
+  $("#m-fit").onclick = () => setFit(true); $("#m-all").onclick = () => setFit(false);
+  $("#m-more").onclick = () => { mf.limit += 100; renderOffmap(); };
+  document.addEventListener("click", e => { if (e.target.classList.contains("sumtxt")) e.target.classList.toggle("open"); });
 
   const tip = $("#tip");
   $("#cv-bars").onmousemove = e => { const t = e.target.dataset.tip; if (!t){ tip.style.display = "none"; return; }
@@ -506,7 +561,7 @@ fetch("data.json", {cache:"no-cache"}).then(r => r.json()).then(d => {
   $("#updated").textContent = "Updated " + when.toLocaleString("en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
   $("#c-roles").textContent = d.roles.length;
   $("#c-orgs").textContent = d.orgs.length;
-  $("#c-offmap").textContent = d.offmap.length || "";
+  $("#c-offmap").textContent = d.offmap.filter(r => r.sector).length || "";
   saveTracker();
   wire(); renderRoles(); renderOrgs(); renderOffmap(); renderCoverage(); route();
 }).catch(() => { document.querySelector("main").innerHTML = `<div class="empty" style="margin-top:40px">Couldn't load the radar data. Try reloading the page.</div>`; });
